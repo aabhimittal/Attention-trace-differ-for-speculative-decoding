@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Cache Budget Simulator</title>
+<meta name="description" content="Exact KV-cache memory math for LLM serving: GQA/MLA, quantization, PagedAttention, OOM walls, and the latency–throughput Pareto frontier at a fixed memory budget.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📐</text></svg>">
+</head>
+<body>
+<header>
+  <h1>KV Cache Budget Simulator</h1>
+  <p class="sub">Exact bytes, OOM walls, PagedAttention wins, and the latency–throughput Pareto frontier — pure client-side math.</p>
+</header>
+
+<main>
+  <aside id="controls">
+    <section>
+      <h2>Model</h2>
+      <label>Preset <select id="modelPreset"></select></label>
+      <div class="grid2">
+        <label>Params (B) <input id="params" type="number" step="0.1" min="0.1"></label>
+        <label>Layers <input id="layers" type="number" min="1"></label>
+        <label>Q heads <input id="heads" type="number" min="1"></label>
+        <label>KV heads <input id="kvHeads" type="number" min="1"></label>
+        <label>Head dim <input id="headDim" type="number" min="1"></label>
+        <label>Attention <select id="attn">
+          <option value="mha">MHA</option><option value="gqa">GQA</option>
+          <option value="mqa">MQA</option><option value="mla">MLA</option>
+        </select></label>
+      </div>
+      <div class="grid2" id="mlaRow" hidden>
+        <label>MLA d_c <input id="mlaDc" type="number" min="1" value="512"></label>
+        <label>MLA d_rope <input id="mlaDr" type="number" min="0" value="64"></label>
+      </div>
+      <p class="hint" id="gqaHint"></p>
+    </section>
+
+    <section>
+      <h2>Precision</h2>
+      <label>KV cache <select id="kvQuant"></select></label>
+      <label>Weights <select id="weightQuant"></select></label>
+    </section>
+
+    <section>
+      <h2>Hardware</h2>
+      <label>GPU <select id="gpuPreset"></select></label>
+      <div class="grid2">
+        <label>Memory (GB) <input id="gpuMem" type="number" min="1"></label>
+        <label>BW (GB/s) <input id="gpuBw" type="number" min="1"></label>
+        <label>TFLOPS <input id="gpuFlops" type="number" min="1"></label>
+        <label>Overhead <input id="overhead" type="number" min="0" max="0.9" step="0.05" value="0.10"></label>
+      </div>
+      <p class="hint">Overhead = activations + CUDA context + workspace, as a fraction of total memory.</p>
+    </section>
+
+    <section>
+      <h2>Workload</h2>
+      <label>Batch size <b id="batchVal"></b><input id="batch" type="range" min="0" max="12" step="1" value="4"></label>
+      <label>Seq length <b id="seqVal"></b><input id="seq" type="range" min="7" max="17" step="0.25" value="12"></label>
+      <label>Max seq (reservation) <b id="maxSeqVal"></b><input id="maxSeq" type="range" min="9" max="17" step="1" value="13"></label>
+      <label>Paged block size <select id="blockSize">
+        <option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option>
+      </select></label>
+    </section>
+  </aside>
+
+  <section id="results">
+    <div id="headline" class="cards"></div>
+
+    <div class="panel">
+      <h2>Where the memory goes</h2>
+      <canvas id="memBar" class="bar"></canvas>
+      <p class="note" id="memNote"></p>
+    </div>
+
+    <div class="panel">
+      <h2>KV cache vs sequence length — the OOM wall</h2>
+      <p class="note">Total KV bytes at the current batch size, one line per KV precision. Dashed red = memory left for KV after weights + overhead. Where a line crosses it, you OOM.</p>
+      <canvas id="scaleChart"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Latency vs throughput — the Pareto frontier at this budget</h2>
+      <p class="note">Sweeping batch size at the current context length (roofline model: decode reads all weights + all KV every step). Each curve ends where its KV precision hits the memory budget — the dot is the OOM wall, not a performance limit. This is the part most calculators skip: quantizing the KV cache doesn't make a step faster at fixed batch so much as it <em>lets you keep batching</em> past where FP16 falls off the memory cliff.</p>
+      <canvas id="paretoChart"></canvas>
+      <p class="note" id="paretoNote"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Where PagedAttention wins</h2>
+      <p class="note" id="pagedNote"></p>
+      <canvas id="pagedBarNaive" class="bar half"></canvas>
+      <canvas id="pagedBarPaged" class="bar half"></canvas>
+      <div id="pagedStats" class="cards"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Capacity table</h2>
+      <div class="tablewrap"><table id="capTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Roofline numbers are first-order estimates (MBU 0.7, MFU 0.5) for intuition, not benchmarks. Byte math is exact.
+  <a href="https://github.com/aabhimittal/Attention-trace-differ-for-speculative-decoding">Source</a> ·
+  <a href="docs/MATH.md">Derivations</a></p>
+</footer>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
