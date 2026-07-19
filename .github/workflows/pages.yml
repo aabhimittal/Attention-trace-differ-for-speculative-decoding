@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Compose site (specdec docs at /, KV simulator at /kv-cache-simulator/)
         run: |
           mkdir -p _site/kv-cache-simulator
