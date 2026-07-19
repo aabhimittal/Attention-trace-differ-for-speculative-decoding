@@ -1,0 +1,33 @@
+name: Sync to Hugging Face Space
+
+# Requires an HF_TOKEN repo secret (write-scoped) to be configured.
+on:
+  push:
+    branches: [main]
+    paths: ["app.py", "spec_decode.py", "requirements.txt", "space/**"]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push app files to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN secret not set; skipping sync." && exit 0
+          fi
+          pip -q install "huggingface_hub>=0.23"
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo = "abhimittal/speculative-decoding-trace"
+          api.upload_file(path_or_fileobj="space/README.md",
+                          path_in_repo="README.md", repo_id=repo, repo_type="space")
+          for f in ["app.py", "spec_decode.py", "requirements.txt"]:
+              api.upload_file(path_or_fileobj=f, path_in_repo=f,
+                              repo_id=repo, repo_type="space")
+          EOF
