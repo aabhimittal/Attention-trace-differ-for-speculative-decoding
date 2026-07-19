@@ -3,7 +3,7 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths: ["docs/**", "kv-cache-simulator/**"]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Compose site (specdec docs at /, KV simulator at /kv-cache-simulator/)
+        run: |
+          mkdir -p _site/kv-cache-simulator
+          cp -r docs/. _site/
+          cp -r kv-cache-simulator/. _site/kv-cache-simulator/
+          rm -rf _site/kv-cache-simulator/node_modules
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

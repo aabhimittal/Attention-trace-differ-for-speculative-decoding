@@ -1,7 +1,7 @@
 # KV Cache Budget Simulator
 
-[![CI](https://github.com/aabhimittal/Attention-trace-differ-for-speculative-decoding/actions/workflows/ci.yml/badge.svg)](https://github.com/aabhimittal/Attention-trace-differ-for-speculative-decoding/actions/workflows/ci.yml)
-**Live:** [GitHub Pages](https://aabhimittal.github.io/Attention-trace-differ-for-speculative-decoding/) · [HF Space](https://huggingface.co/spaces/abhimittal/kv-cache-budget-simulator)
+[![CI](https://github.com/aabhimittal/Attention-trace-differ-for-speculative-decoding/actions/workflows/kv-sim-ci.yml/badge.svg)](https://github.com/aabhimittal/Attention-trace-differ-for-speculative-decoding/actions/workflows/kv-sim-ci.yml)
+**Live:** [GitHub Pages](https://aabhimittal.github.io/Attention-trace-differ-for-speculative-decoding/kv-cache-simulator/) · [HF Space](https://huggingface.co/spaces/abhimittal/kv-cache-budget-simulator)
 
 Interactive, pure client-side calculator for LLM serving memory. Pick a model
 (layers, heads, head_dim, attention variant), GPU, quantization, batch size and
@@ -66,11 +66,14 @@ npm run serve     # http://localhost:3000  (any static server works)
 
 ## Deploy
 
-- **GitHub Pages**: merge to `main`; `deploy-pages.yml` publishes the repo
-  root. One-time: repo Settings → Pages → Source = "GitHub Actions".
-- **HF Spaces**: `sync-hf-space.yml` force-pushes `main` to the Space with the
-  static-SDK README overlaid. One-time: add a write-scoped `HF_TOKEN` repo
-  secret (the Space also deploys standalone — it's just static files).
+This directory is one of two projects in the repo (the specdec
+attention-trace differ lives at the root).
+
+- **GitHub Pages**: `pages.yml` publishes the specdec docs at `/` and this
+  app at `/kv-cache-simulator/` on merge to `main`.
+- **HF Spaces**: `kv-sim-hf-sync.yml` pushes this directory to
+  [the Space](https://huggingface.co/spaces/abhimittal/kv-cache-budget-simulator)
+  with the static-SDK README overlaid (uses the `HF_TOKEN` repo secret).
 
 ## Honest limits
 
