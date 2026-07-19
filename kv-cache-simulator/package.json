@@ -1,0 +1,11 @@
+{
+  "name": "kv-cache-budget-simulator",
+  "version": "1.0.0",
+  "description": "Client-side KV cache memory calculator with PagedAttention modeling and latency/throughput Pareto frontiers",
+  "type": "module",
+  "scripts": {
+    "test": "node --test ./test/*.test.mjs",
+    "serve": "npx --yes serve -l 3000 ."
+  },
+  "license": "MIT"
+}

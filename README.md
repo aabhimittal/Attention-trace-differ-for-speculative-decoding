@@ -88,3 +88,13 @@ Leviathan, Kalman, Matias — *Fast Inference from Transformers via
 Speculative Decoding*, ICML 2023. [arXiv:2211.17192](https://arxiv.org/abs/2211.17192)
 
 MIT license.
+
+## Also in this repo: KV Cache Budget Simulator
+
+[`kv-cache-simulator/`](kv-cache-simulator/) — a standalone, pure client-side
+calculator for LLM serving memory: exact KV bytes (MHA/GQA/MQA/MLA, KV
+quantization), OOM walls, where PagedAttention wins, and the
+latency–throughput Pareto frontier at a fixed memory budget.
+Live: [HF Space](https://huggingface.co/spaces/abhimittal/kv-cache-budget-simulator) ·
+[GitHub Pages](https://aabhimittal.github.io/Attention-trace-differ-for-speculative-decoding/kv-cache-simulator/).
+Details in [its README](kv-cache-simulator/README.md).

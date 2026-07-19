@@ -10,3 +10,5 @@ build/
 .ruff_cache/
 .pytest_cache/
 docs/models
+node_modules/
+.DS_Store
