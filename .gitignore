@@ -3,3 +3,10 @@ __pycache__/
 .venv/
 .gradio/
 flagged/
+results.json
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+.pytest_cache/
+docs/models
