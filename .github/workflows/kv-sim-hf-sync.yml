@@ -1,0 +1,27 @@
+# Syncs kv-cache-simulator/ to the HF Space on main.
+# Requires the write-scoped HF_TOKEN repo secret (shared with sync-hf-space.yml).
+name: Sync KV Simulator to HF Space
+on:
+  push:
+    branches: [main]
+    paths: ['kv-cache-simulator/**']
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push to Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN not set; skipping"; exit 0; fi
+          cd kv-cache-simulator
+          # Space README needs the static-SDK frontmatter
+          cp hf-space/README.md README.md
+          git init -b main
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Sync from ${GITHUB_SHA}"
+          git push --force "https://abhimittal:${HF_TOKEN}@huggingface.co/spaces/abhimittal/kv-cache-budget-simulator" main
