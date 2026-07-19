@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specdec"
+version = "0.2.0"
+description = "Traced speculative decoding with attention diffing"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "transformers>=4.40",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+app = ["gradio>=4.36"]
+
+[project.scripts]
+specdec-trace = "specdec.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["specdec*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# docs/ and space/ are static site / HF Space mirror content, not source we
+# lint; tests/ is a separately owned workstream (see repo task split) whose
+# lint hygiene is out of scope here — pytest, not ruff, gates it in CI.
+exclude = ["docs", "space", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# render.py builds long HTML/CSS/JS strings inline; wrapping them hurts
+# readability far more than it helps, so long lines are fine here.
+"specdec/render.py" = ["E501"]
+# small local lambdas used as short-lived closures over the round's warp
+# params/decode fn; rewriting as def would add noise for no real benefit.
+"specdec/core.py" = ["E731"]

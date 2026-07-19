@@ -1,2 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.gradio/
+flagged/
+results.json
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+.pytest_cache/
+docs/models
 node_modules/
 .DS_Store
