@@ -15,11 +15,31 @@ from specdec.core import (
     speculative_decode,
     warp_logits,
 )
+from specdec.guards import (
+    SpecDecodeError,
+    StopCriteria,
+    safe_probs,
+    sanitize_logits,
+    validate_sampling,
+)
 from specdec.metrics import distribution_diff
+from specdec.policy import (
+    BanditGamma,
+    EMAGamma,
+    FixedGamma,
+    expected_speedup,
+    make_policy,
+    optimal_gamma,
+)
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = [
     "AttentionDiff",
+    "BanditGamma",
+    "EMAGamma",
+    "FixedGamma",
+    "SpecDecodeError",
+    "StopCriteria",
     "PositionTrace",
     "RoundTrace",
     "TopK",
@@ -28,4 +48,10 @@ __all__ = [
     "speculative_decode",
     "warp_logits",
     "distribution_diff",
+    "expected_speedup",
+    "make_policy",
+    "optimal_gamma",
+    "safe_probs",
+    "sanitize_logits",
+    "validate_sampling",
 ]
