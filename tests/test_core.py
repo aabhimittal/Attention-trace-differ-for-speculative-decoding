@@ -37,6 +37,11 @@ def test_bonus_token_iff_no_rejection(base_trace):
         if any_rejected:
             assert r.bonus_token is None
             assert r.bonus_token_id is None
+        elif r.truncated:
+            # last round at the token budget: the bonus is dropped so
+            # max_new_tokens stays an exact cap (see specdec.core)
+            assert r.bonus_token is None
+            assert r.emitted == len(r.positions)
         else:
             assert r.bonus_token is not None
             assert r.bonus_token_id is not None
